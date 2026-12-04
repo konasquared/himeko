@@ -318,7 +318,6 @@ func TestExpiredCertAcceptedAndMismatchedKeyRejected(t *testing.T) {
 	if err != nil {
 		t.Fatalf("expected expired cert with matching key to succeed, got %v", err)
 	}
-	_ = connOK.CloseWithError(wire.ErrNormalClose, "ok")
 	select {
 	case got := <-accepted:
 		if !bytes.Equal(got, pubB) {
@@ -327,6 +326,7 @@ func TestExpiredCertAcceptedAndMismatchedKeyRejected(t *testing.T) {
 	case <-ctx.Done():
 		t.Fatalf("timed out waiting for server accept")
 	}
+	_ = connOK.CloseWithError(wire.ErrNormalClose, "ok")
 
 	// 2. Dial expecting a wrong public key must fail TLS verification.
 	wrongPub, _, _ := ed25519.GenerateKey(rand.Reader)
